@@ -5,137 +5,100 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Quizzine Design System - Elevation & Shadow Tokens
+ * Quizzine Design System - Elevation & Shadow System
  * Production-ready elevation system following Material Design 3 guidelines
- * Used for creating depth and visual hierarchy in the UI
+ * Creates visual depth and hierarchy using shadow elevation levels
  */
 
-// ==================== Material Elevation Levels ====================
-object ElevationSystem {
-    // Standard elevation values from Material Design 3
-    object Level {
-        val level0: Dp = 0.dp      // Flat/No elevation
-        val level1: Dp = 1.dp      // Elevated buttons, suggestion chips
-        val level2: Dp = 3.dp      // Cards, dialogs
-        val level3: Dp = 6.dp      // Prominent buttons, raised components
-        val level4: Dp = 8.dp      // FAB (Floating Action Button), top app bar
-        val level5: Dp = 12.dp     // Bottom sheet, modal dialogs, menus
-    }
+// ==================== Elevation Levels (Material Design 3) ====================
+/**
+ * Standard elevation values for components
+ * Level 0 = flat, Level 5 = maximum depth
+ */
+object ElevationLevels {
+    val flat: Dp = 0.dp        // Level 0 - No elevation
+    val subtle: Dp = 1.dp      // Level 1 - Subtle shadow (buttons, chips)
+    val light: Dp = 3.dp       // Level 2 - Light shadow (cards)
+    val medium: Dp = 6.dp      // Level 3 - Medium shadow (prominent components)
+    val strong: Dp = 8.dp      // Level 4 - Strong shadow (FAB, app bar scrolled)
+    val extra: Dp = 12.dp      // Level 5 - Extra strong shadow (modals, dialogs)
 }
 
 // ==================== Component-Specific Elevation ====================
+/**
+ * Semantic elevation values for specific component types
+ * Use these for consistent elevation across the same component type
+ * Note: These are reference values available for component implementations
+ */
 object ComponentElevation {
-    // Surface elevations
-    val surface = ElevationTokens.levelNone          // Main surface
-    val surfaceLight = ElevationTokens.level1        // Slightly elevated surface
+    // Modal/Overlay components (highest elevation)
+    val dialog = ElevationLevels.extra         // Modal dialogs
+    val bottomSheet = ElevationLevels.extra    // Bottom sheets
+    val dropdown = ElevationLevels.extra       // Dropdown menus
     
-    // Button elevations
-    val buttonDefault = ElevationTokens.levelNone    // Flat button
-    val buttonElevated = ElevationTokens.level1      // Standard elevated button
-    val buttonProminent = ElevationTokens.level3     // Prominent button
+    // Floating components
+    val fab = ElevationLevels.strong           // FAB standard elevation
+    val fabActive = ElevationLevels.extra      // FAB when interacting
+    val tooltip = ElevationLevels.strong       // Tooltips
     
-    // Card elevations
-    val cardDefault = ElevationTokens.level1         // Default card
-    val cardElevated = ElevationTokens.level2        // Elevated card (clickable)
-    val cardPressed = ElevationTokens.level3         // Pressed state
+    // Elevated/Interactive elements
+    val appBarScrolled = ElevationLevels.strong // App bar when scrolled
+    val snackbar = ElevationLevels.medium      // Snackbar notifications
     
-    // FAB (Floating Action Button) elevation
-    val fab = ElevationTokens.level4                 // FAB standard elevation
-    val fabInteraction = ElevationTokens.level5      // FAB when interacting
+    // Card/Surface components
+    val cardElevated = ElevationLevels.light   // Elevated cards
+    val cardHover = ElevationLevels.medium     // Cards on hover
+    val chipElevated = ElevationLevels.subtle  // Elevated chips
     
-    // App bar elevation
-    val appBarDefault = ElevationTokens.level2       // Standard app bar
-    val appBarScrolled = ElevationTokens.level4      // App bar when scrolled
+    // Baseline components
+    val appBar = ElevationLevels.light         // App bar default
+    val badge = ElevationLevels.subtle         // Badges
     
-    // Bottom sheet elevation
-    val bottomSheetDefault = ElevationTokens.level5  // Standard bottom sheet
-    
-    // Dialog/Modal elevation
-    val dialogDefault = ElevationTokens.level5       // Dialog standard
-    
-    // Chip elevation
-    val chipDefault = ElevationTokens.levelNone      // Flat chip
-    val chipElevated = ElevationTokens.level1        // Elevated chip
-    
-    // Text field elevation
-    val textFieldDefault = ElevationTokens.levelNone // Flat text field
-    val textFieldFocused = ElevationTokens.level1    // Focused state
-    
-    // Dropdown/Menu elevation
-    val dropdownDefault = ElevationTokens.level3     // Dropdown menu
-    val dropdownElevated = ElevationTokens.level5    // Elevated menu
-    
-    // Tooltip elevation
-    val tooltipDefault = ElevationTokens.level4      // Tooltip
-    
-    // Snack bar elevation
-    val snackbarDefault = ElevationTokens.level3     // Snack bar
-    
-    // Badge elevation
-    val badgeDefault = ElevationTokens.level1        // Badge
+    // Flat components
+    val buttonElevated = ElevationLevels.subtle // Elevated buttons
+    val chip = ElevationLevels.flat            // Flat chips
+    val textField = ElevationLevels.flat       // Flat text fields
 }
 
-// ==================== Shadow Configuration ====================
+// ==================== Shadow Colors ====================
 /**
- * Shadow colors for different elevations
- * Provides semantic shadow colors that work with both light and dark themes
+ * Shadow colors for different elevation levels
+ * Works with both light and dark themes
+ * Format: Color(0xAARRGGBB) where AA is opacity percentage
+ * Available for custom shadow implementations
  */
 object ShadowColors {
-    val shadow0 = Color(0x00000000)          // No shadow
-    val shadow1 = Color(0x0F000000)          // Very subtle shadow (6% opacity)
-    val shadow2 = Color(0x12000000)          // Light shadow (7% opacity)
-    val shadow3 = Color(0x17000000)          // Medium shadow (9% opacity)
-    val shadow4 = Color(0x1A000000)          // Strong shadow (10% opacity)
-    val shadow5 = Color(0x1F000000)          // Extra strong shadow (12% opacity)
+    val shadowNone = Color(0x00000000)      // No shadow (0% opacity)
+    val shadowLevel1 = Color(0x0F000000)    // Very subtle (6% opacity)
+    val shadowLevel2 = Color(0x12000000)    // Light (7% opacity)
+    val shadowLevel3 = Color(0x17000000)    // Medium (9% opacity)
+    val shadowLevel4 = Color(0x1A000000)    // Strong (10% opacity)
+    val shadowLevel5 = Color(0x1F000000)    // Extra strong (12% opacity)
 }
 
-// ==================== Elevation Animation ====================
+// ==================== Animation Constants ====================
 /**
- * Animation elevation changes for interactive components
- * Use these for smooth elevation transitions on user interactions
+ * Standard animation duration constants for elevation transitions
  */
 object ElevationAnimation {
-    // Transition timing for elevation changes
-    val durationMs = 150                     // Milliseconds for elevation animation
-    
-    // Common elevation transitions
-    object Hover {
-        val from = ElevationTokens.levelNone  // Starting elevation (rest)
-        val to = ElevationTokens.level2       // Elevated state (hover)
-    }
-    
-    object Press {
-        val from = ElevationTokens.level2     // Starting elevation (hover)
-        val to = ElevationTokens.level1       // Pressed/compressed state
-    }
-    
-    object FabInteraction {
-        val from = ElevationTokens.level4     // Standard FAB elevation
-        val to = ElevationTokens.level5       // Interacting elevation
-    }
+    const val durationMs = 150                  // ms - Standard elevation animation
+    const val shortDurationMs = 100             // ms - Quick elevation changes
+    const val longDurationMs = 300              // ms - Slow/deliberate elevation changes
 }
 
-// ==================== Z-Index/Layering ====================
+// ==================== Layering/Z-Index System ====================
 /**
- * Defines the stacking order (z-index) for different component layers
- * Higher values appear on top of lower values
+ * Defines stacking order for overlapping components
+ * Higher values appear above lower values
+ * Use with Modifier.zIndex() for layering
  */
 object LayeringSystem {
-    val background = 0            // Main background
-    val content = 10              // Primary content
-    val elevated = 20             // Elevated surfaces (cards, surfaces)
-    val floating = 30             // Floating components (FAB, floating buttons)
-    val overlay = 40              // Overlays (modals, dialogs)
-    val topmost = 50              // Top-most layer (snackbars, tooltips)
+    const val background = 0                 // Main page background
+    const val content = 10                   // Primary content and components
+    const val elevated = 20                  // Elevated surfaces (cards)
+    const val floating = 30                  // Floating action buttons, floating toolbars
+    const val overlay = 40                   // Modals, dialogs, bottom sheets
+    const val topmost = 50                   // Snackbars, tooltips (highest priority)
 }
-
-// ==================== Deprecated - Use ElevationTokens instead ====================
-// Kept for backward compatibility
-val AppElevation0 = ElevationTokens.levelNone
-val AppElevation1 = ElevationTokens.level1
-val AppElevation2 = ElevationTokens.level2
-val AppElevation3 = ElevationTokens.level3
-val AppElevation4 = ElevationTokens.level4
-val AppElevation5 = ElevationTokens.level5
 
 

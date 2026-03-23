@@ -1,11 +1,10 @@
-package com.qapp.quizzine.core.shared.components
+package com.qapp.quizzine.core.shared.components.layout
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.qapp.quizzine.core.responsive.ResponsiveLayoutProvider
-import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 
 /**
  * Production-Ready Responsive Layout Wrapper

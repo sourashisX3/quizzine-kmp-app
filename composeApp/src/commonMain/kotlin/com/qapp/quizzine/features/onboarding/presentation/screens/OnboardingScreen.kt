@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +20,10 @@ import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.ScreenType
 import com.qapp.quizzine.core.responsive.getAdaptivePadding
 import com.qapp.quizzine.core.responsive.getAdaptiveGutterSpacing
+import com.qapp.quizzine.core.theme.SemanticSpacing
+import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingBottom
 import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingHeader
+import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingMiddle
 
 
 @Preview(showBackground = true)
@@ -39,10 +41,10 @@ fun OnboardingScreen(navController: NavController? = null) {
     val windowSizeClass = LocalWindowSizeClass.current
 
     when (windowSizeClass.screenType) {
-        ScreenType.MOBILE -> OnboardingScreenMobile(navController)
-        ScreenType.MOBILE_LANDSCAPE -> OnboardingScreenMobile(navController)
-        ScreenType.TABLET -> OnboardingScreenTablet(navController)
-        ScreenType.DESKTOP -> OnboardingScreenDesktop(navController)
+        ScreenType.MOBILE -> OnboardingScreenMobile()
+        ScreenType.MOBILE_LANDSCAPE -> OnboardingScreenMobile()
+        ScreenType.TABLET -> OnboardingScreenTablet()
+        ScreenType.DESKTOP -> OnboardingScreenDesktop()
     }
 }
 
@@ -52,17 +54,15 @@ fun OnboardingScreen(navController: NavController? = null) {
  * Single column, full screen experience
  */
 @Composable
-private fun OnboardingScreenMobile(navController: NavController?) {
+private fun OnboardingScreenMobile() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.primary)
             .safeContentPadding(),
-        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         OnboardingContent(
-            navController = navController,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -74,21 +74,20 @@ private fun OnboardingScreenMobile(navController: NavController?) {
  * Two-column or single column with adaptive padding
  */
 @Composable
-private fun OnboardingScreenTablet(navController: NavController?) {
+private fun OnboardingScreenTablet() {
     val windowSizeClass = LocalWindowSizeClass.current
     val padding = getAdaptivePadding(windowSizeClass)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.primary)
             .safeContentPadding()
             .padding(padding),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         OnboardingContent(
-            navController = navController,
             modifier = Modifier.fillMaxWidth(0.8f)
         )
     }
@@ -100,7 +99,7 @@ private fun OnboardingScreenTablet(navController: NavController?) {
  * Master-detail style with content centered
  */
 @Composable
-private fun OnboardingScreenDesktop(navController: NavController?) {
+private fun OnboardingScreenDesktop() {
     val windowSizeClass = LocalWindowSizeClass.current
     val padding = getAdaptivePadding(windowSizeClass)
     val gutter = getAdaptiveGutterSpacing(windowSizeClass)
@@ -108,7 +107,7 @@ private fun OnboardingScreenDesktop(navController: NavController?) {
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.primary)
             .safeContentPadding()
             .padding(padding),
         horizontalArrangement = Arrangement.spacedBy(gutter),
@@ -122,7 +121,6 @@ private fun OnboardingScreenDesktop(navController: NavController?) {
         // Right side - main content
         Box(modifier = Modifier.weight(1f)) {
             OnboardingContent(
-                navController = navController,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -136,24 +134,41 @@ private fun OnboardingScreenDesktop(navController: NavController?) {
  */
 @Composable
 private fun OnboardingContent(
-    navController: NavController?,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(
-            16.dp
-        )
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = SemanticSpacing.horizontalScreenPadding,
+                vertical = SemanticSpacing.verticalScreenPadding
+            ),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-
-        OnboardingHeader(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            title = "Quizzine",
-            onSkipClick = {},
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // header
+            OnboardingHeader(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Quizzine",
+                onSkipClick = {},
+            )
+
+            // middle
+            OnboardingMiddle(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally),
+            )
+        }
+
+        // bottom - pushed to bottom using Arrangement.SpaceBetween
+        OnboardingBottom(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.End),
         )
-        // TODO: Add onboarding content here
-        // - Hero images
-        // - Feature descriptions
-        // - Call-to-action buttons
     }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<resources>
+    <string name="app_name">\Quizzine</string>
+
+    <string name="welcome_message">Welcome to Quizzine! Test your knowledge and have fun!</string>
+    <string name="get_started">Get Started</string>
+
+</resources>

@@ -2,6 +2,7 @@ package com.qapp.quizzine.features.onboarding.presentation.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,9 @@ import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.ScreenType
 import com.qapp.quizzine.core.responsive.getAdaptivePadding
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.painterResource
+import quizzine.composeapp.generated.resources.Res
+import quizzine.composeapp.generated.resources.dual_trophy
 
 @Preview(showBackground = true)
 @Composable
@@ -195,6 +200,11 @@ private fun SplashScreenContent(
         verticalArrangement = Arrangement.Center
     ) {
         // App Logo / Title
+        Image(
+            painter = painterResource(Res.drawable.dual_trophy),
+            contentDescription = "App Logo",
+            modifier = Modifier.size(240.dp)
+        )
         Text(
             text = "Quizzine",
             style = MaterialTheme.typography.displayLarge,
