@@ -2,18 +2,13 @@ package com.qapp.quizzine.core.shared.components.button
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,11 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.qapp.quizzine.core.shared.utils.UiText
 import com.qapp.quizzine.core.theme.ComponentSize
 import com.qapp.quizzine.core.theme.Spacing
 import com.qapp.quizzine.core.theme.ShapeTokens
-import com.qapp.quizzine.core.theme.ComponentElevation
-import com.qapp.quizzine.core.theme.ElevationLevels
 
 /**
  * Quizzine App Button Component
@@ -57,7 +51,7 @@ enum class ButtonSize {
 
 /**
  * Primary button for main actions with optional icons and text
- * 
+ *
  * @param text Optional button text. If null, button can display only icons
  * @param onClick Callback when button is clicked
  * @param modifier Modifier for the button
@@ -74,7 +68,7 @@ fun AppButton(
     modifier: Modifier = Modifier,
     text: String? = null,
     variant: ButtonVariant = ButtonVariant.PRIMARY,
-    size: ButtonSize = ButtonSize.MEDIUM,
+    size: ButtonSize = ButtonSize.LARGE,
     enabled: Boolean = true,
     isLoading: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
@@ -86,26 +80,31 @@ fun AppButton(
             MaterialTheme.colorScheme.onPrimary,
             Color.Transparent
         )
+
         ButtonVariant.SECONDARY -> Triple(
             Color.Transparent,
             MaterialTheme.colorScheme.primary,
             MaterialTheme.colorScheme.primary
         )
+
         ButtonVariant.TERTIARY -> Triple(
             Color.Transparent,
             MaterialTheme.colorScheme.primary,
             Color.Transparent
         )
+
         ButtonVariant.DANGER -> Triple(
             MaterialTheme.colorScheme.error,
             MaterialTheme.colorScheme.onError,
             Color.Transparent
         )
+
         ButtonVariant.SUCCESS -> Triple(
             Color(0xFF4CAF50),  // Success green
             Color.White,
             Color.Transparent
         )
+
         else -> Triple(  // OUTLINE, WITH_TRAILING_ICON, WITH_LEADING_ICON, WITH_ICON
             Color.Transparent,
             MaterialTheme.colorScheme.primary,
@@ -127,17 +126,6 @@ fun AppButton(
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    val isPressed = remember { mutableStateOf(false) }
-    LaunchedEffect(interactionSource) {
-        interactionSource.interactions.collect { interaction ->
-            when (interaction) {
-                is PressInteraction.Press -> isPressed.value = true
-                is PressInteraction.Release, is PressInteraction.Cancel -> isPressed.value = false
-                else -> {}
-            }
-        }
-    }
-
     // Determine icon size based on button size
     val iconSize = when (size) {
         ButtonSize.SMALL -> 16.dp
@@ -148,39 +136,14 @@ fun AppButton(
     Button(
         onClick = onClick,
         enabled = enabled && !isLoading,
-        modifier = run {
-            val baseElevation = when (variant) {
-                ButtonVariant.PRIMARY -> ComponentElevation.buttonElevated
-                ButtonVariant.SECONDARY -> ElevationLevels.flat
-                ButtonVariant.TERTIARY -> ElevationLevels.flat
-                ButtonVariant.DANGER -> ComponentElevation.buttonElevated
-                ButtonVariant.SUCCESS -> ComponentElevation.buttonElevated
-                else -> ElevationLevels.flat
-            }
-            val sizeHeight = when (size) {
-                ButtonSize.SMALL -> ComponentSize.buttonHeightSmall
-                ButtonSize.MEDIUM -> ComponentSize.buttonHeightMedium
-                ButtonSize.LARGE -> ComponentSize.buttonHeightLarge
-            }
-
-            var result = modifier
-            result = result.then(Modifier.height(sizeHeight))
-
-            // Elevation animation: increase on press, decrease on release
-            val targetElevation = if (isPressed.value && baseElevation > ElevationLevels.flat) {
-                baseElevation + ElevationLevels.light  // Pressed state - increased elevation
-            } else {
-                baseElevation  // Rest state
-            }
-
-            val animatedElevation by animateDpAsState(targetElevation)
-
-            if (animatedElevation > androidx.compose.ui.unit.Dp(0f)) {
-                result = result.shadow(animatedElevation, shape = ShapeTokens.button)
-            }
-
-            result
-        },
+        modifier = modifier
+            .height(
+                when (size) {
+                    ButtonSize.SMALL -> ComponentSize.buttonHeightSmall
+                    ButtonSize.MEDIUM -> ComponentSize.buttonHeightMedium
+                    ButtonSize.LARGE -> ComponentSize.buttonHeightLarge
+                }
+            ),
         shape = ShapeTokens.button,
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor,
@@ -188,12 +151,18 @@ fun AppButton(
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
-        border = if (variant == ButtonVariant.SECONDARY) {
-            BorderStroke(
+        border = when (variant) {
+            ButtonVariant.SECONDARY,
+            ButtonVariant.OUTLINE,
+            ButtonVariant.WITH_TRAILING_ICON,
+            ButtonVariant.WITH_LEADING_ICON,
+            ButtonVariant.WITH_ICON -> BorderStroke(
                 width = 1.5.dp,
                 color = borderColor,
             )
-        } else null,
+
+            else -> null
+        },
         contentPadding = PaddingValues(
             horizontal = paddingHorizontal,
             vertical = Spacing.sm
@@ -218,10 +187,10 @@ fun AppButton(
             ) {
                 // Leading Icon
                 if (leadingIcon != null) {
-                    androidx.compose.foundation.layout.Box(
+                    Box(
                         modifier = Modifier
                             .size(iconSize)
-                            .padding(end = if (text != null) Spacing.sm else 0.dp),
+                            .padding(end = if (text != null) Spacing.sm else Spacing.none),
                         contentAlignment = Alignment.Center,
                     ) {
                         leadingIcon()
@@ -239,10 +208,10 @@ fun AppButton(
 
                 // Trailing Icon
                 if (trailingIcon != null) {
-                    androidx.compose.foundation.layout.Box(
+                    Box(
                         modifier = Modifier
                             .size(iconSize)
-                            .padding(start = if (text != null) Spacing.sm else 0.dp),
+                            .padding(start = if (text != null) Spacing.sm else Spacing.none),
                         contentAlignment = Alignment.Center,
                     ) {
                         trailingIcon()
@@ -253,13 +222,11 @@ fun AppButton(
     }
 }
 
-// Overload accepting UiText so callers can pass resource-backed text without
-// resolving it themselves. This keeps stringResource() calls inside composables.
 @Composable
 fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: com.qapp.quizzine.core.shared.utils.UiText? = null,
+    text: UiText? = null,
     variant: ButtonVariant = ButtonVariant.PRIMARY,
     size: ButtonSize = ButtonSize.MEDIUM,
     enabled: Boolean = true,

@@ -1,29 +1,34 @@
 package com.qapp.quizzine.features.onboarding.presentation.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.ScreenType
-import com.qapp.quizzine.core.responsive.getAdaptivePadding
-import com.qapp.quizzine.core.responsive.getAdaptiveGutterSpacing
-import com.qapp.quizzine.core.theme.SemanticSpacing
-import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingBottom
+import com.qapp.quizzine.core.shared.components.button.AppButton
+import com.qapp.quizzine.core.shared.utils.UiText
+import com.qapp.quizzine.core.theme.Spacing
 import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingHeader
 import com.qapp.quizzine.features.onboarding.presentation.components.OnboardingMiddle
+import com.qapp.quizzine.features.onboarding.presentation.screens.desktop.OnboardingScreenDesktop
+import com.qapp.quizzine.features.onboarding.presentation.screens.mobile.OnboardingScreenMobile
+import com.qapp.quizzine.features.onboarding.presentation.screens.tablet.OnboardingScreenTablet
+import org.jetbrains.compose.resources.painterResource
+import quizzine.composeapp.generated.resources.Res
+import quizzine.composeapp.generated.resources.app_name
+import quizzine.composeapp.generated.resources.get_started
+import quizzine.composeapp.generated.resources.right_arrow
 
 
 @Preview(showBackground = true)
@@ -32,143 +37,66 @@ fun OnboardingScreenRoot() {
     OnboardingScreen(navController = null)
 }
 
-/**
- * Main Onboarding Router
- * Routes to appropriate layout based on screen size
- */
 @Composable
 fun OnboardingScreen(navController: NavController? = null) {
     val windowSizeClass = LocalWindowSizeClass.current
 
     when (windowSizeClass.screenType) {
-        ScreenType.MOBILE -> OnboardingScreenMobile()
-        ScreenType.MOBILE_LANDSCAPE -> OnboardingScreenMobile()
-        ScreenType.TABLET -> OnboardingScreenTablet()
-        ScreenType.DESKTOP -> OnboardingScreenDesktop()
+        ScreenType.MOBILE -> OnboardingScreenMobile(navController)
+        ScreenType.MOBILE_LANDSCAPE -> OnboardingScreenMobile(navController)
+        ScreenType.TABLET -> OnboardingScreenTablet(navController)
+        ScreenType.DESKTOP -> OnboardingScreenDesktop(navController)
     }
 }
 
-// ==================== MOBILE LAYOUT ====================
-/**
- * Mobile (Phone) Layout
- * Single column, full screen experience
- */
+
 @Composable
-private fun OnboardingScreenMobile() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        OnboardingContent(
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-// ==================== TABLET LAYOUT ====================
-/**
- * Tablet Layout
- * Two-column or single column with adaptive padding
- */
-@Composable
-private fun OnboardingScreenTablet() {
-    val windowSizeClass = LocalWindowSizeClass.current
-    val padding = getAdaptivePadding(windowSizeClass)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding()
-            .padding(padding),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        OnboardingContent(
-            modifier = Modifier.fillMaxWidth(0.8f)
-        )
-    }
-}
-
-// ==================== DESKTOP LAYOUT ====================
-/**
- * Desktop Layout
- * Master-detail style with content centered
- */
-@Composable
-private fun OnboardingScreenDesktop() {
-    val windowSizeClass = LocalWindowSizeClass.current
-    val padding = getAdaptivePadding(windowSizeClass)
-    val gutter = getAdaptiveGutterSpacing(windowSizeClass)
-
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding()
-            .padding(padding),
-        horizontalArrangement = Arrangement.spacedBy(gutter),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Left side - placeholder or additional content
-        Box(modifier = Modifier.weight(1f)) {
-            // Can add side panel here
-        }
-
-        // Right side - main content
-        Box(modifier = Modifier.weight(1f)) {
-            OnboardingContent(
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-// ==================== SHARED CONTENT ====================
-/**
- * Shared onboarding content
- * Used across all responsive layouts
- */
-@Composable
-private fun OnboardingContent(
-    modifier: Modifier = Modifier
+fun OnboardingScreenContent(
+    modifier: Modifier = Modifier,
+    animationSize: Dp = 320.dp,
+    onSkipClick: (() -> Unit)? = null,
+    onGetStartedClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .padding(
-                horizontal = SemanticSpacing.horizontalScreenPadding,
-                vertical = SemanticSpacing.verticalScreenPadding
-            ),
-        verticalArrangement = Arrangement.SpaceBetween
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
+        // Header section - Fixed height
+        OnboardingHeader(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // header
-            OnboardingHeader(
-                modifier = Modifier.fillMaxWidth(),
-                title = "Quizzine",
-                onSkipClick = {},
-            )
+            title = UiText.StringResourceId(Res.string.app_name),
+            onSkipClick = onSkipClick ?: { print("Skip clicked") },
+        )
 
-            // middle
+        // Middle content section - Flexible/Centered using weight
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             OnboardingMiddle(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth(),
+                animationSize = animationSize,
             )
         }
 
-        // bottom - pushed to bottom using Arrangement.SpaceBetween
-        OnboardingBottom(
+        Spacer(modifier = Modifier.height(Spacing.xl))
+
+        // Bottom action button - Fixed height
+        AppButton(
             modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.End),
+                .fillMaxWidth(),
+            text = UiText.StringResourceId(Res.string.get_started),
+            trailingIcon = {
+                Icon(
+                    painter = painterResource(Res.drawable.right_arrow),
+                    contentDescription = null,
+                )
+            },
+            onClick = onGetStartedClick ?: { print("Get Started clicked") },
         )
     }
 }

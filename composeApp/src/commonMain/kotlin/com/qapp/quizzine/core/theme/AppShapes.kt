@@ -27,11 +27,11 @@ object ShapeTokens {
     val full: Shape = RoundedCornerShape(999.dp)  // Fully circular
     
     // Component-specific shapes
-    val button: Shape = RoundedCornerShape(8.dp)
+    val button: Shape = RoundedCornerShape(16.dp)
     val card: Shape = RoundedCornerShape(16.dp)
     val chip: Shape = RoundedCornerShape(8.dp)
     val dialog: Shape = RoundedCornerShape(16.dp)
-    val textField: Shape = RoundedCornerShape(8.dp)
+    val textField: Shape = RoundedCornerShape(16.dp)
     val fab: Shape = RoundedCornerShape(999.dp)  // Perfect circle
     
     // Bottom sheet (only top corners rounded)

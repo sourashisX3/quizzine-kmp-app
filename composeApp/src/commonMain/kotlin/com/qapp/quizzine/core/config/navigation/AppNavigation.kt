@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.qapp.quizzine.features.auth.presentation.screens.LoginScreen
 import com.qapp.quizzine.features.onboarding.presentation.screens.OnboardingScreen
 import com.qapp.quizzine.features.onboarding.presentation.screens.SplashScreen
 
@@ -36,7 +37,7 @@ fun AppNavigation() {
 
             // Login Screen
             composable<Route.LoginRoute> {
-                // TODO: Create LoginScreen
+                LoginScreen(navController = navController)
             }
 
             // Register Screen
