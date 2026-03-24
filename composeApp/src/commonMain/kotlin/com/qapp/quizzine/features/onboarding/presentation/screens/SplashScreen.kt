@@ -32,6 +32,9 @@ import com.qapp.quizzine.core.config.navigation.Route
 import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.ScreenType
 import com.qapp.quizzine.core.responsive.getAdaptivePadding
+import com.qapp.quizzine.features.onboarding.presentation.screens.desktop.SplashScreenDesktop
+import com.qapp.quizzine.features.onboarding.presentation.screens.mobile.SplashScreenMobile
+import com.qapp.quizzine.features.onboarding.presentation.screens.tablet.SplashScreenTablet
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import quizzine.composeapp.generated.resources.Res
@@ -60,87 +63,6 @@ fun SplashScreen(navController: NavController? = null) {
     }
 }
 
-// ==================== MOBILE SPLASH SCREEN ====================
-/**
- * Mobile Splash Screen Layout
- * - Full screen with primary color background
- * - Centered title and description
- * - Scale & fade animation
- */
-@Composable
-private fun SplashScreenMobile(navController: NavController?) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding(),
-        contentAlignment = Center
-    ) {
-        SplashScreenContent(
-            navController = navController,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-    }
-}
-
-// ==================== TABLET SPLASH SCREEN ====================
-/**
- * Tablet Splash Screen Layout
- * - Full screen with primary color background
- * - Centered content with max width
- * - Scale & fade animation
- */
-@Composable
-private fun SplashScreenTablet(navController: NavController?) {
-    val windowSizeClass = LocalWindowSizeClass.current
-    val padding = getAdaptivePadding(windowSizeClass)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding()
-            .padding(padding),
-        contentAlignment = Center
-    ) {
-        SplashScreenContent(
-            navController = navController,
-            modifier = Modifier
-                .padding(horizontal = 48.dp)
-                .fillMaxSize(0.8f)
-        )
-    }
-}
-
-// ==================== DESKTOP SPLASH SCREEN ====================
-/**
- * Desktop Splash Screen Layout
- * - Full screen with primary color background
- * - Centered content with max width constraint
- * - Scale & fade animation
- */
-@Composable
-private fun SplashScreenDesktop(navController: NavController?) {
-    val windowSizeClass = LocalWindowSizeClass.current
-    val padding = getAdaptivePadding(windowSizeClass)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-            .safeContentPadding()
-            .padding(padding),
-        contentAlignment = Center
-    ) {
-        SplashScreenContent(
-            navController = navController,
-            modifier = Modifier
-                .padding(horizontal = 64.dp)
-                .fillMaxSize(0.7f)
-        )
-    }
-}
-
 // ==================== SHARED SPLASH CONTENT WITH ANIMATION ====================
 /**
  * Shared splash screen content with animations
@@ -153,7 +75,7 @@ private fun SplashScreenDesktop(navController: NavController?) {
  * - Auto-navigate: After animation completes
  */
 @Composable
-private fun SplashScreenContent(
+fun SplashScreenContent(
     navController: NavController?,
     modifier: Modifier = Modifier,
     animationDuration: Int = 1000,

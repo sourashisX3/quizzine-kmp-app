@@ -91,9 +91,9 @@ object LineHeights {
 object ComponentSize {
     // Button sizes - height values
     val buttonHeightSmall = 32.dp      // Compact button
-    val buttonHeightMedium = 40.dp     // Standard button
-    val buttonHeightLarge = 48.dp      // Large button
-    val buttonHeightXL = 56.dp         // Extra large button
+    val buttonHeightMedium = 48.dp     // Standard button
+    val buttonHeightLarge = 56.dp      // Large button
+    val buttonHeightXL = 64.dp         // Extra large button
     
     val buttonMinWidth = 64.dp
     val buttonPaddingHorizontal = 24.dp

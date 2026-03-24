@@ -63,8 +63,16 @@ kotlin {
 
             implementation(libs.bundles.ktor)
             implementation(libs.bundles.coil)
+            implementation(libs.coil.compose)
 
-            implementation(libs.lottie.compose)
+            implementation(libs.compottie)
+            implementation(libs.compottie.resources)
+            implementation(libs.compottie.dot)
+            implementation(libs.compose.ui)
+            implementation(libs.compottie.network)
+            implementation(libs.compottie.lite)
+
+
         }
 
         nativeMain.dependencies {
