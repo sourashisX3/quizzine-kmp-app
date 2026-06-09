@@ -19,44 +19,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.getAdaptivePadding
 import com.qapp.quizzine.core.theme.SemanticSpacing
-import com.qapp.quizzine.features.auth.presentation.intents.AuthenticationAction
-import com.qapp.quizzine.features.auth.presentation.intents.AuthenticationState
 import com.qapp.quizzine.features.auth.presentation.screens.LoginScreenContent
+import com.qapp.quizzine.features.auth.presentation.viewmodels.intents.AuthenticationState
+import com.qapp.quizzine.features.auth.presentation.viewmodels.intents.LoginAction
 
-/**
- * Desktop Login Screen Layout
- *
- * Layout Details:
- * - Full screen with background color
- * - Two-column layout (optional visual panel + form)
- * - Centered form with max-width constraint (500dp)
- * - Adaptive padding based on window size class
- * - 90% of screen height for balanced appearance
- * - High-resolution optimizations
- * - Scroll support for content overflow
- *
- * Design Rationale:
- * - Desktop has maximum screen space for two-column layouts
- * - Left panel can display branding, illustrations, or decorative content
- * - Right panel contains the login form
- * - Maintains visual hierarchy and professional appearance
- * - Large padding for premium feel
- * - Centered content for better visual balance
- *
- * Future Enhancement:
- * - Left column can include animated illustrations or brand messaging
- * - Background image support for left panel
- * - Gradient overlays for visual interest
- */
 @Composable
 fun LoginScreenDesktop(
-    navController: NavController? = null,
-    onLoginAction: (AuthenticationAction) -> Unit,
     state: AuthenticationState,
+    onAction: (LoginAction) -> Unit
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
     val adaptivePadding = getAdaptivePadding(windowSizeClass)
@@ -76,7 +49,7 @@ fun LoginScreenDesktop(
             horizontalArrangement = Arrangement.spacedBy(64.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left Panel - Branding/Decorative (50% of available space)
+            // Left Panel - Branding/Decorative
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -94,17 +67,12 @@ fun LoginScreenDesktop(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        // Placeholder for future illustrations or branding
-                        // Can be replaced with:
-                        // - Animated illustration
-                        // - Brand logo and tagline
-                        // - Background image
-                        // - Promotional content
+                        // Placeholder for branding
                     }
                 }
             }
 
-            // Right Panel - Login Form (50% of available space)
+            // Right Panel - Login Form
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -119,8 +87,8 @@ fun LoginScreenDesktop(
                 verticalArrangement = Arrangement.Center
             ) {
                 LoginScreenContent(
-                    onLoginAction = onLoginAction,
-                    state = state
+                    state = state,
+                    onAction = onAction
                 )
             }
         }

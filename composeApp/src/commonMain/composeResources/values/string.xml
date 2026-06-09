@@ -23,6 +23,8 @@
     <string name="enter_email">Please enter your email.</string>
     <string name="enter_password">Please enter your password.</string>
     <string name="enter_confirm_password">Please confirm your password.</string>
+    <string name="dont_have_account">Don't have an account? </string>
+    <string name="already_have_account">Already have an account? </string>
 
 
     <string name="login_error">Login failed. Please check your credentials and try again.</string>

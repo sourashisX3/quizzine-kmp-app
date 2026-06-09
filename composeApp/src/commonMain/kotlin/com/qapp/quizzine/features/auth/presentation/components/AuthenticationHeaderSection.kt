@@ -10,7 +10,7 @@ import quizzine.composeapp.generated.resources.login_message
 import quizzine.composeapp.generated.resources.welcome_message
 
 @Composable
-fun AuthenticationScreenHeaderSection(
+fun AuthenticationHeaderSection(
     modifier: Modifier = Modifier,
     title: UiText = UiText.StringResourceId(Res.string.welcome_message),
     description: UiText = UiText.StringResourceId(Res.string.login_message)

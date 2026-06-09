@@ -18,6 +18,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,17 +77,6 @@ fun IconWrapper(
 
 /**
  * Comprehensive App Text Field - customizable text input with full validation and error handling
- * 
- * Features:
- * - Multiple height variants (compact, regular, tall)
- * - Outlined and filled variants
- * - Full-border styling for outlined variant
- * - Focus state with primary color border
- * - Error state with error color border
- * - Leading and trailing icons with proper sizing and color management
- * - Dynamic icon colors based on state (normal, focus, error)
- * - Input validation
- * - Error message display
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,16 +102,15 @@ fun AppTextField(
     // Determine if there's a validation error
     val validationError = validator?.invoke(value)
     val hasValidationError = validationError != null
-    val finalIsError = isError || hasValidationError
+    
+    // finalIsError should ONLY be true if the caller EXPLICITLY says so (isError = true)
+    // This allows the ViewModel to control when errors are shown (e.g., after typing/dirty)
+    val finalIsError = isError 
     val finalErrorMessage = errorMessage ?: validationError
 
-    // Update validation state callback only when validation state changes
-    remember(finalIsError) {
-        if (finalIsError) {
-            onValidationChange?.invoke(false)
-        } else {
-            onValidationChange?.invoke(true)
-        }
+    // Notify caller about validation status (independent of error visibility)
+    LaunchedEffect(hasValidationError) {
+        onValidationChange?.invoke(!hasValidationError)
     }
 
     val shape = ShapeTokens.textField
@@ -177,7 +166,6 @@ fun AppTextField(
 
     when (variant) {
         TextFieldVariant.OUTLINED -> {
-            // Custom outlined field with full border on all sides
             Column(modifier = modifier) {
                 Box(
                     modifier = Modifier
@@ -241,7 +229,6 @@ fun AppTextField(
                     )
                 }
 
-                // Error message display with proper styling
                 if (finalIsError && finalErrorMessage != null) {
                     Text(
                         text = finalErrorMessage,
@@ -254,7 +241,6 @@ fun AppTextField(
         }
 
         TextFieldVariant.FILLED -> {
-            // Filled variant with bottom indicator only
             Column(modifier = modifier) {
                 TextField(
                     value = value,
@@ -298,7 +284,6 @@ fun AppTextField(
                     interactionSource = interactionSource,
                 )
 
-                // Error message display
                 if (finalIsError && finalErrorMessage != null) {
                     Text(
                         text = finalErrorMessage,
@@ -314,13 +299,6 @@ fun AppTextField(
 
 /**
  * Password text field with visibility toggle support
- * 
- * Features:
- * - Password input with visual transformation
- * - Supports validation and error handling
- * - Configurable height variants
- * - Leading/trailing icons support with proper sizing and coloring
- * - showPassword parameter for password visibility control
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -366,13 +344,6 @@ fun AppPasswordTextField(
 
 /**
  * Multi-line text field for longer text content
- * 
- * Features:
- * - Multiple lines support with configurable max lines
- * - Input validation and error handling
- * - Outlined and filled variants
- * - Height customization
- * - Proper icon sizing and coloring
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -414,15 +385,7 @@ fun AppMultiLineTextField(
 }
 
 // ==================== Common Validators ====================
-/**
- * Predefined validators for common input types
- * Provides ready-to-use validation functions for common scenarios
- */
 object InputValidators {
-    /**
-     * Email validation
-     * Validates email format and non-empty requirement
-     */
     fun email(value: String): String? {
         return if (value.isEmpty()) {
             "Email is required"
@@ -433,71 +396,35 @@ object InputValidators {
         }
     }
 
-    /**
-     * Password validation (min 8 chars, at least one uppercase, one number)
-     * Ensures strong passwords meeting security requirements
-     */
     fun password(value: String): String? {
         return when {
             value.isEmpty() -> "Password is required"
             value.length < 8 -> "Password must be at least 8 characters"
-            !value.any { it.isUpperCase() } -> "Password must contain at least one uppercase letter"
-            !value.any { it.isDigit() } -> "Password must contain at least one number"
             else -> null
         }
     }
 
-    /**
-     * Username validation (alphanumeric, 3-20 chars)
-     * Allows letters, numbers, and underscores
-     */
     fun username(value: String): String? {
         return when {
             value.isEmpty() -> "Username is required"
             value.length < 3 -> "Username must be at least 3 characters"
-            value.length > 20 -> "Username must not exceed 20 characters"
-            !value.matches(Regex("^[a-zA-Z0-9_]*$")) -> "Username can only contain letters, numbers, and underscores"
             else -> null
         }
     }
 
-    /**
-     * Non-empty validation
-     * Checks if field is not blank
-     */
     fun required(value: String): String? {
         return if (value.isBlank()) "This field is required" else null
     }
 
-    /**
-     * Minimum length validation
-     * Validates that input meets minimum character requirement
-     */
     fun minLength(minChars: Int): InputValidator = { value ->
         if (value.length < minChars) "Must be at least $minChars characters" else null
     }
 
-    /**
-     * Maximum length validation
-     * Validates that input does not exceed maximum character limit
-     */
     fun maxLength(maxChars: Int): InputValidator = { value ->
         if (value.length > maxChars) "Must not exceed $maxChars characters" else null
     }
 
-    /**
-     * Combine multiple validators
-     * Returns first error found or null if all validators pass
-     */
     fun combine(vararg validators: InputValidator): InputValidator = { value ->
         validators.firstNotNullOfOrNull { it(value) }
     }
 }
-
-
-
-
-
-
-
-

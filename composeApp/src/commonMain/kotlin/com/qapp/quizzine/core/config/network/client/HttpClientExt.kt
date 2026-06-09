@@ -5,37 +5,47 @@ import com.qapp.quizzine.core.config.network.models.Result
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.statement.HttpResponse
 import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.SerializationException
 
-
+/**
+ * Executes a network call and maps exceptions to [DataError.Remote].
+ */
 suspend inline fun <reified T> safeCall(
     execute: () -> HttpResponse
 ): Result<T, DataError.Remote> {
-    val response = try {
-        execute()
-    } catch(e: SocketTimeoutException) {
-        return Result.Error(DataError.Remote.REQUEST_TIMEOUT)
-    } catch(e: UnresolvedAddressException) {
-        return Result.Error(DataError.Remote.NO_INTERNET)
+    return try {
+        val response = execute()
+        responseToResult(response)
+    } catch (e: HttpRequestTimeoutException) {
+        Result.Error(DataError.Remote.REQUEST_TIMEOUT)
+    } catch (e: SocketTimeoutException) {
+        Result.Error(DataError.Remote.REQUEST_TIMEOUT)
+    } catch (e: UnresolvedAddressException) {
+        Result.Error(DataError.Remote.NO_INTERNET)
+    } catch (e: SerializationException) {
+        Result.Error(DataError.Remote.SERIALIZATION)
     } catch (e: Exception) {
+        // Ensure coroutine cancellation is respected
         currentCoroutineContext().ensureActive()
-        return Result.Error(DataError.Remote.UNKNOWN)
+        Result.Error(DataError.Remote.UNKNOWN)
     }
-
-    return responseToResult(response)
 }
 
 suspend inline fun <reified T> responseToResult(
     response: HttpResponse
 ): Result<T, DataError.Remote> {
-    return when(response.status.value) {
+    return when (response.status.value) {
         in 200..299 -> {
             try {
                 Result.Success(response.body<T>())
-            } catch(e: NoTransformationFoundException) {
+            } catch (e: NoTransformationFoundException) {
+                Result.Error(DataError.Remote.SERIALIZATION)
+            } catch (e: SerializationException) {
                 Result.Error(DataError.Remote.SERIALIZATION)
             }
         }

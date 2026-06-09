@@ -1,4 +1,4 @@
-package com.qapp.quizzine.features.auth.domain.models
+package com.qapp.quizzine.features.auth.data.dto
 
 
 /**
