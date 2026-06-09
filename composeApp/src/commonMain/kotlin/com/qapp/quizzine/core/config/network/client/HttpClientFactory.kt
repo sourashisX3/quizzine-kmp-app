@@ -29,9 +29,9 @@ object HttpClientFactory {
                 )
             }
             install(HttpTimeout) {
-                socketTimeoutMillis = 60_000L
-                requestTimeoutMillis = 60_000L
-                connectTimeoutMillis = 60_000L
+                socketTimeoutMillis = 20_000L
+                requestTimeoutMillis = 20_000L
+                connectTimeoutMillis = 20_000L
             }
             install(Logging) {
                 logger = object : Logger {
@@ -43,19 +43,14 @@ object HttpClientFactory {
             }
             defaultRequest {
                 contentType(ContentType.Application.Json)
-                
-                // 1. Mandatory for Ngrok free tier to skip the warning page
+
+                // Mandatory for Ngrok free tier to skip the warning page
                 header("ngrok-skip-browser-warning", "true")
-                
-                // 2. Mimic a real browser User-Agent to bypass Ngrok/Server bot detection
-                // This is the "Deep Fix" for the hang after BODY END. 
-                // Postman/Browser work because they provide their own allowed User-Agent.
+
+                // Mimic a real browser User-Agent to bypass Ngrok/Server bot detection
                 header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36")
-                
-                // 3. Force connection close to prevent Ngrok tunnel keep-alive hangs
-                header("Connection", "close")
-                
-                // 4. Ensure we explicitly accept JSON
+
+                // Ensure we explicitly accept JSON
                 header("Accept", "application/json")
             }
         }

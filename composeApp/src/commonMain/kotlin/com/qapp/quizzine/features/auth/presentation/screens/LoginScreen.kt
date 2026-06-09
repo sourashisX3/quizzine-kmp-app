@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +25,8 @@ import com.qapp.quizzine.core.config.navigation.Route
 import com.qapp.quizzine.core.responsive.LocalWindowSizeClass
 import com.qapp.quizzine.core.responsive.ScreenType
 import com.qapp.quizzine.core.shared.components.button.AppButton
+import com.qapp.quizzine.core.shared.components.snackbar.AppSnackbar
+import com.qapp.quizzine.core.shared.components.snackbar.SnackbarType
 import com.qapp.quizzine.core.shared.components.text_field.AppPasswordTextField
 import com.qapp.quizzine.core.shared.components.text_field.AppTextField
 import com.qapp.quizzine.core.shared.components.text_field.InputValidators
@@ -74,8 +75,11 @@ fun LoginScreenRoot(
                         popUpTo(Route.LoginRoute) { inclusive = true }
                     }
                 }
+                is AuthenticationEvent.NavigateToSignUp -> {
+                    navController.navigate(Route.RegisterRoute)
+                }
                 is AuthenticationEvent.Error -> {
-                    // Handled via state.error
+                    // Handled via state.error rendered as AppSnackbar
                 }
             }
         }
@@ -83,17 +87,7 @@ fun LoginScreenRoot(
 
     LoginScreen(
         state = state,
-        onAction = { action ->
-            when (action) {
-                is LoginAction.OnSignUpClick -> {
-                    navController.navigate(Route.RegisterRoute)
-                }
-                else -> {
-                    // All other actions (Login, Field changes) go to ViewModel
-                    viewModel.onAction(action)
-                }
-            }
-        }
+        onAction = { action -> viewModel.onAction(action) }
     )
 }
 
@@ -230,18 +224,12 @@ fun LoginScreenContent(
         )
 
         state.error?.let {
-            Snackbar(
+            AppSnackbar(
+                message = it.asString(),
+                type = SnackbarType.ERROR,
                 modifier = Modifier.padding(Spacing.lg),
-                action = {
-                    Text(
-                        text = "OK",
-                        modifier = Modifier.clickable { /* Dismiss Logic */ },
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            ) {
-                Text(text = it)
-            }
+                onDismiss = { onAction(LoginAction.DismissError) }
+            )
         }
 
         Spacer(modifier = Modifier.height(Spacing.xl))

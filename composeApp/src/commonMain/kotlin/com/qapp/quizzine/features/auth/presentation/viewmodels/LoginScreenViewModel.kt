@@ -2,8 +2,8 @@ package com.qapp.quizzine.features.auth.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.qapp.quizzine.core.config.network.models.onError
-import com.qapp.quizzine.core.config.network.models.onSuccess
+import com.qapp.quizzine.core.config.network.models.Result
+import com.qapp.quizzine.core.shared.utils.toUiText
 import com.qapp.quizzine.features.auth.data.dto.LoginRequestModel
 import com.qapp.quizzine.features.auth.domain.repository.AuthenticationRepository
 import com.qapp.quizzine.features.auth.presentation.viewmodels.intents.AuthenticationEvent
@@ -24,14 +24,11 @@ class LoginScreenViewModel(
 
     private val _state = MutableStateFlow(AuthenticationState())
     val state = _state
-        .onStart {
-            // Initial logic if needed
-
-        }
+        .onStart { checkStoredSession() }
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000L),
-            _state.value
+            AuthenticationState()
         )
 
     private val _events = Channel<AuthenticationEvent>()
@@ -66,33 +63,45 @@ class LoginScreenViewModel(
             }
 
             is LoginAction.OnSignUpClick -> {
-                // Handled by UI navigation in LoginScreenRoot
+                _events.trySend(AuthenticationEvent.NavigateToSignUp)
+            }
+
+            is LoginAction.DismissError -> {
+                _state.update { it.copy(error = null) }
             }
         }
     }
 
+    private fun checkStoredSession() {
+        // Placeholder: Will check for a persisted auth token and emit
+        // AuthenticationEvent.NavigateToHome if a valid session exists.
+        // Requires session storage (e.g., DataStore/Keychain) — not yet implemented.
+    }
+
     private fun login() = viewModelScope.launch {
-        _state.update { it.copy(isLoading = true, error = null) }
+        _state.update { LoginReducer.loading(it) }
 
-        val result = authenticationRepository.login(
-            LoginRequestModel(
-                username = _state.value.username,
-                password = _state.value.password
+        try {
+            val result = authenticationRepository.login(
+                LoginRequestModel(
+                    username = _state.value.username,
+                    password = _state.value.password
+                )
             )
-        )
 
-        result
-            .onSuccess { _ ->
-                _state.update { it.copy(isLoading = false) }
-                _events.send(AuthenticationEvent.LoginSuccess)
-            }
-            .onError { error ->
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = error.toString()
-                    )
+            when (result) {
+                is Result.Success -> {
+                    _state.update { LoginReducer.success(it) }
+                    _events.send(AuthenticationEvent.LoginSuccess)
+                }
+                is Result.Error -> {
+                    val uiError = result.error.toUiText()
+                    _state.update { LoginReducer.error(it, uiError) }
+                    _events.send(AuthenticationEvent.Error(uiError))
                 }
             }
+        } finally {
+            _state.update { it.copy(isLoading = false) }
+        }
     }
 }

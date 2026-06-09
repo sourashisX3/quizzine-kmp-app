@@ -11,6 +11,7 @@ sealed interface LoginAction : AuthenticationAction {
     data class OnPasswordChange(val password: String) : LoginAction
     data class ForgotPassword(val forgetPasswordRequestModel: ForgetPasswordRequestModel) : LoginAction
     data object OnSignUpClick : LoginAction
+    data object DismissError : LoginAction
 }
 
 sealed interface SignUpAction : AuthenticationAction {
